@@ -29,6 +29,20 @@ async function run() {
 
     const database = client.db('hireloop_db');
     const jobsCollection = database.collection('jobs');
+    const companiesCollection = database.collection('companies');
+
+    app.get('/api/jobs', async (req, res) => {
+      const query = {};
+      if (req.query.companyId) {
+        query.companyId = req.query.companyId;
+      }
+      if (req.query.status) {
+        query.status = req.query.status;
+      }
+      const cursor = jobsCollection.find(query);
+      const jobs = await cursor.toArray();
+      res.send(jobs);
+    });
 
     app.post('/api/jobs', async (req, res) => {
       const job = req.body;
@@ -36,6 +50,12 @@ async function run() {
       res.send(result);
     });
 
+    // Get all companies
+    app.post('/api/companies', async (req, res) => {
+      const company = req.body;
+      const result = await companiesCollection.insertOne(company);
+      res.send(result);
+    });
     // Send a ping to confirm a successful connection
     await client.db('admin').command({ ping: 1 });
     console.log(
